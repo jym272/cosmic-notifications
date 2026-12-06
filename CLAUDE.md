@@ -18,7 +18,7 @@ Rust workspace, three crates:
   the body-markup HTML parser (`markup.rs`, uses `tl`).
 - **cosmic-notifications-config** — `NotificationsConfig` via cosmic-config
   (ID `com.system76.CosmicNotifications`, v1): anchor, max_notifications (3), max_per_app (2),
-  per-urgency max timeouts.
+  per-urgency max timeouts, show_over_fullscreen (`None` / `UrgentOnly` / `All`).
 
 The daemon is spawned and respawned by `cosmic-session`. Full detail: `docs/architecture.md`.
 The external D-Bus usage contract (for tooling that *sends* notifications): `docs/contract.md`,
@@ -108,9 +108,9 @@ find . -name "*.desktop" -exec desktop-file-validate {} +   # mirrors upstream's
 
 ## Upstream sync
 
-- Upstream cuts coordinated COSMIC-wide **epoch tags** (`epoch-1.5.0` is latest); there are no
-  GitHub releases. Pop!_OS ships rolling CI builds of **master** (deb versions look like
-  `0.1.0~<timestamp>~24.04~<commit>`). We track **master**, matching what the OS ships.
+- Upstream cuts coordinated COSMIC-wide **epoch tags** (last synced: `epoch-1.12.0`); there are
+  no GitHub releases. Pop!_OS ships rolling CI builds of **master** (deb versions look like
+  `1.12.0~<timestamp>~24.04~<commit>`). We track **master**, matching what the OS ships.
 - `master` on this fork is the integration branch: upstream commits merged in + our merged PRs.
 - Sync: `git fetch upstream && git merge upstream/master` on a branch, run local CI, open a PR
   like any other change. Expect occasional conflicts in `README.md` (we extend it) — ours keeps

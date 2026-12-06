@@ -36,8 +36,12 @@ Detailed component map of the daemon. For the external D-Bus usage contract see
    caps (`max_timeout_low/normal/urgent`; `None` cap = uncapped). `timeout == 0` → no expiry task
    (persistent). A tokio sleep task later fires `Message::Timeout(id)`.
 3. Card renders: 16 px icon (image hint or app_icon) + app name + close button, summary (first
-   line only), body via `rich_text(html_to_spans(body))`. At most `max_notifications` (3) popups
-   exist at a time — extra `cards` simply get no popup. `max_per_app` (2) is only a *reordering*
+   line only), body via `rich_text(html_to_spans(body))`. Cards are split across two layer
+   surfaces (`fn card_layer`): `Top`, which fullscreen windows hide, and `Overlay`, which renders
+   over them; `show_over_fullscreen` decides which notifications go to `Overlay`. Each surface
+   hosts its own chain of popups, at most `max_notifications` (3) per surface — extra `cards`
+   simply get no popup. `fn sync_surfaces` creates and destroys the surfaces and popups after
+   every change to `cards`, popup sizes or config. `max_per_app` (2) is only a *reordering*
    pass (`group_notifications`): per-app overflow is moved to the back of `cards`, not removed
    and not hidden, and despite the config doc comment urgency does not exempt a notification
    from it. `hidden` holds already-expired notifications (max 200) and is **not** dead
@@ -51,8 +55,9 @@ Detailed component map of the daemon. For the external D-Bus usage contract see
    over the socket → `Input::AppletActivated` → `Message::ActivateNotification` on the same path
    as above, so the feed emits the identical signal pair. The ✕ on a card is wired to
    `Message::Dismissed` directly and never enters this path.
-   Click on a body hyperlink instead → `Message::OpenLink` → own activation token request
-   (`Message::LinkActivationToken`) → `xdg-open <url>` with `XDG_ACTIVATION_TOKEN` in its env.
+   Click on a body hyperlink instead → `Message::OpenLink(url, layer)` → own activation token
+   request against the surface the card is on (`Message::LinkActivationToken`) → `xdg-open <url>`
+   with `XDG_ACTIVATION_TOKEN` in its env.
    The rich-text widget captures the press, so the card's own click handler never runs: no
    `ActionInvoked`, no dismissal, no D-Bus traffic at all.
 5. `NotificationClosed(id, reason)` emission (verified live, spec reasons are 1 expired,
@@ -69,6 +74,14 @@ Detailed component map of the daemon. For the external D-Bus usage contract see
 
 Stored per cosmic-config conventions under
 `~/.config/cosmic/com.system76.CosmicNotifications/v1/<field>` (RON values, one file per field).
-Defaults: `do_not_disturb: false`, `anchor: Top`, `max_notifications: 3`, `max_per_app: 2`,
-`max_timeout_urgent: None`, `max_timeout_normal: Some(5000)`, `max_timeout_low: Some(3000)`.
+Defaults: `do_not_disturb: false`, `anchor: Top`, `show_over_fullscreen: None`,
+`max_notifications: 3`, `max_per_app: 2`, `max_timeout_urgent: None`,
+`max_timeout_normal: Some(5000)`, `max_timeout_low: Some(3000)`.
 Example override: write `Some(10000)` into `.../v1/max_timeout_normal`.
+
+`show_over_fullscreen` takes `None` (no popup is drawn over a fullscreen window), `UrgentOnly`
+(only urgency 2) or `All`.
+
+While `do_not_disturb` is on, no popup surface exists; notifications are still accepted and still
+reach the applet. Turning it on expires every visible card at once (moved to `hidden`, no
+`NotificationClosed`).
