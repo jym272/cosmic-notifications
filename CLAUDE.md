@@ -115,6 +115,9 @@ find . -name "*.desktop" -exec desktop-file-validate {} +   # mirrors upstream's
 - Sync: `git fetch upstream && git merge upstream/master` on a branch, run local CI, open a PR
   like any other change. Expect occasional conflicts in `README.md` (we extend it) — ours keeps
   the fork section, take upstream's changes for the rest.
+- The fork deliberately deletes upstream's `.github/PULL_REQUEST_TEMPLATE.md` and
+  `.github/workflows/require-checklist.yml` (contributor gating for upstream PRs; the checklist
+  check fails every fork PR). If a sync re-adds or modifies them, resolve by deleting again.
 
 ## Candidate work (agreed direction, each needs an issue + discussion first)
 
