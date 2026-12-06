@@ -89,7 +89,7 @@ with the XDG activation token passed through so the browser gets focus. Details:
 
 | Hint | Type | Notes |
 |---|---|---|
-| `urgency` | `y` | 0/1/2 — affects the timeout cap only (anything other than 0/1/2 is treated as low) |
+| `urgency` | `y` | 0/1/2 — affects the timeout cap, and with the user setting `show_over_fullscreen: UrgentOnly` only urgency ≥ 2 is drawn over fullscreen windows (anything other than 0/1/2 is treated as low for the cap) |
 | `image-path` | `s` | **must be `file://` URL**; bare string = theme-icon name. Renders 16 px |
 | `image-data` | `(iiibiiay)` | raw image struct; also 16 px |
 | `sound-name` / `sound-file` | `s` | parsed but **never played** — the daemon advertises the `sound` capability with no sound implementation |
